@@ -1,5 +1,5 @@
 context:
-  version: "0.5.4"
+  version: "0.5.5"
 
 package:
   name: helm-ls
@@ -7,11 +7,11 @@ package:
 
 source:
   url: https://github.com/mrjosh/helm-ls/archive/v${{ version }}.tar.gz
-  sha256: a8a5490084839af3506c85efcf603fbd71bb9ee37222bbd7817da1da3f054ab3
+  sha256: 014a7118a291ea73d0792e4426b19b3b39d623b75ad50c2bbca588477ffea9da
   target_directory: src
 
 build:
-  number: 2
+  number: 0
   script:
     - cd src
     # no MinGW gcc targets win-arm64; zig ships aarch64 mingw-w64 headers and CRT
