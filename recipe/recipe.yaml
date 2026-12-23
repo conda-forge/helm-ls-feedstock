@@ -1,5 +1,5 @@
 context:
-  version: "0.5.4"
+  version: "0.5.5"
 
 package:
   name: helm-ls
@@ -7,17 +7,25 @@ package:
 
 source:
   url: https://github.com/mrjosh/helm-ls/archive/v${{ version }}.tar.gz
-  sha256: a8a5490084839af3506c85efcf603fbd71bb9ee37222bbd7817da1da3f054ab3
+  sha256: 014a7118a291ea73d0792e4426b19b3b39d623b75ad50c2bbca588477ffea9da
   target_directory: src
 
 build:
-  number: 2
+  number: 0
   script:
     - cd src
     # no MinGW gcc targets win-arm64; zig ships aarch64 mingw-w64 headers and CRT
     - if: target_platform == "win-arm64"
       then: set "CC=zig cc -target aarch64-windows-gnu"
-    - go-licenses save . --save_path ../library_licenses
+    # github.com/segmentio/asm is MIT-0, which go-licenses cannot classify
+    - go-licenses save . --save_path ../library_licenses --ignore github.com/segmentio/asm
+    - if: unix
+      then:
+        - mkdir -p ../library_licenses/github.com/segmentio/asm
+        - cp "$(go list -m -f '{{.Dir}}' github.com/segmentio/asm)/LICENSE" ../library_licenses/github.com/segmentio/asm/
+      else:
+        - mkdir ..\library_licenses\github.com\segmentio\asm
+        - for /f "delims=" %%i in ('go list -m -f "{{.Dir}}" github.com/segmentio/asm') do copy "%%i\LICENSE" ..\library_licenses\github.com\segmentio\asm\
     - if: unix
       then: go build -v -trimpath -o $PREFIX/bin/helm_ls -ldflags="-s -w -X main.Version=v${{ version }} -X main.Branch=v${{ version }}"
       else: go build -v -trimpath -o %LIBRARY_BIN%\helm_ls.exe -ldflags="-s -w -X main.Version=v${{ version }} -X main.Branch=v${{ version }}"
