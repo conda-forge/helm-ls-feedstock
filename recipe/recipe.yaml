@@ -17,7 +17,15 @@ build:
     # no MinGW gcc targets win-arm64; zig ships aarch64 mingw-w64 headers and CRT
     - if: target_platform == "win-arm64"
       then: set "CC=zig cc -target aarch64-windows-gnu"
-    - go-licenses save . --save_path ../library_licenses
+    # github.com/segmentio/asm is MIT-0, which go-licenses cannot classify
+    - go-licenses save . --save_path ../library_licenses --ignore github.com/segmentio/asm
+    - if: unix
+      then:
+        - mkdir -p ../library_licenses/github.com/segmentio/asm
+        - cp "$(go list -m -f '{{.Dir}}' github.com/segmentio/asm)/LICENSE" ../library_licenses/github.com/segmentio/asm/
+      else:
+        - mkdir ..\library_licenses\github.com\segmentio\asm
+        - for /f "delims=" %%i in ('go list -m -f "{{.Dir}}" github.com/segmentio/asm') do copy "%%i\LICENSE" ..\library_licenses\github.com\segmentio\asm\
     - if: unix
       then: go build -v -trimpath -o $PREFIX/bin/helm_ls -ldflags="-s -w -X main.Version=v${{ version }} -X main.Branch=v${{ version }}"
       else: go build -v -trimpath -o %LIBRARY_BIN%\helm_ls.exe -ldflags="-s -w -X main.Version=v${{ version }} -X main.Branch=v${{ version }}"
